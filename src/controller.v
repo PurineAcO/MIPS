@@ -26,7 +26,7 @@ module controller#(parameter ots = 2)(
     input [5:0] funct,
     output regwrite,
     output memwrite,
-    output [3:0] aluop,
+    output [5:0] aluop,
     output [ots - 1:0] controls
     );
     

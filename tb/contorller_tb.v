@@ -5,7 +5,7 @@ module controller_tb();
 
     reg  [5:0] op, funct;
     wire rw_m, mw_m, rw_c, mw_c;
-    wire [3:0] alu_a, alu_c;
+    wire [5:0] alu_a, alu_c;
     integer errors = 0;
     integer vectors = 0;
 
@@ -14,7 +14,7 @@ module controller_tb();
     controller c1(.op(op), .funct(funct), .regwrite(rw_c), .memwrite(mw_c), .aluop(alu_c));
 
     task chk (input [5:0] o, input [5:0] f,
-              input er, input em, input [3:0] ea, input [8*9-1:0] nm);
+              input er, input em, input [5:0] ea, input [8*9-1:0] nm);
         begin
             op = o; funct = f;
             #1;

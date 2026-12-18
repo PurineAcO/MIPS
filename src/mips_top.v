@@ -1,25 +1,18 @@
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: mips_top
-// Description: Top level wrapper for demo 2 (bubble sort, 10 numbers <= 31)
+// Description: Top level for the scientific calculator, step 1 (fixed program)
 //
-//   num0..num9 : low 5 bits of $s0..$s7, $t8, $t9 (r16..r25)
-//   The 10 numbers are <= 31, so 10 x 5 = 50 output pins are enough.
+//   The program computes a fixed expression with the extended ALU and leaves
+//   the decimal-scaled result in $v0 (r2).  The value is scaled by 10000, so
+//   result = 300000 means 30.0000.
+//   result[31:0] -> output pins 0..31 of the remote platform.
 //////////////////////////////////////////////////////////////////////////////////
 
 module mips_top(
-    input clk,
-    input rst_n,
-    output [4:0] num0,
-    output [4:0] num1,
-    output [4:0] num2,
-    output [4:0] num3,
-    output [4:0] num4,
-    output [4:0] num5,
-    output [4:0] num6,
-    output [4:0] num7,
-    output [4:0] num8,
-    output [4:0] num9
+    input  clk,
+    input  rst_n,
+    output [31:0] result
     );
 
     wire [31:0] r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30, r31;
@@ -61,15 +54,6 @@ module mips_top(
                  .reg_addr(),
                  .reg_we());
 
-    assign num0 = r16[4:0];
-    assign num1 = r17[4:0];
-    assign num2 = r18[4:0];
-    assign num3 = r19[4:0];
-    assign num4 = r20[4:0];
-    assign num5 = r21[4:0];
-    assign num6 = r22[4:0];
-    assign num7 = r23[4:0];
-    assign num8 = r24[4:0];
-    assign num9 = r25[4:0];
+    assign result = r2;
 
 endmodule

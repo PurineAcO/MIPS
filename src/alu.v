@@ -26,12 +26,16 @@
 module alu(
     input [31:0] srca_i,
     input [31:0] srcb_i,
-    input [3:0] aluop_i,
+    input [5:0] aluop_i,
     output reg zero,
     output reg [31:0] aluresult
     );
+
+    // Extended ALU for the scientific calculator instructions
+    wire [31:0] otalu_y;
+    otalu u_otalu(.op(aluop_i), .a(srca_i), .b(srcb_i), .y(otalu_y));
     
-    always @(srca_i,srcb_i,aluop_i) begin        // maybe always @(*) is right......
+    always @(*) begin
     	case (aluop_i) 
     	`alu_shl : aluresult = srca_i << srcb_i[4:0];
     	`alu_shr : aluresult = srca_i >> srcb_i[4:0];
@@ -44,6 +48,14 @@ module alu(
     	`alu_nor : aluresult = ~(srca_i | srcb_i);
     	`alu_slt : aluresult = (($signed(srca_i)) < ($signed(srcb_i))) ? 32'b1 : 32'b0;
     	`alu_sltu : aluresult = srca_i < srcb_i ? 32'b1 : 32'b0;
+    	`alu_mul : aluresult = otalu_y;
+    	`alu_div : aluresult = otalu_y;
+    	`alu_pow : aluresult = otalu_y;
+    	`alu_sin : aluresult = otalu_y;
+    	`alu_cos : aluresult = otalu_y;
+    	`alu_exp : aluresult = otalu_y;
+    	`alu_ln  : aluresult = otalu_y;
+    	`alu_sqrt: aluresult = otalu_y;
     	default : aluresult = 32'b0;
     	endcase
     	

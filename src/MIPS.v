@@ -67,7 +67,7 @@ module mips#(parameter otc = 12)(
     wire [31:0] rs_val, rt_val, srcb, wd_data, readdata;
     wire [31:0] pcplus4, pcjump, pcbranch, srca;
     wire [4:0]  regwra_mux, regwra;
-    wire [3:0]  aluop;
+    wire [5:0]  aluop;
     wire [1:0]  selB, memtoreg, pcsrc, brtype;
     wire        brcond, br_taken;
     wire regwrite, memwrite, zero;
@@ -90,7 +90,10 @@ module mips#(parameter otc = 12)(
                .wd(wd_data), .r1(rs_val), .r2(rt_val), .rf_out(regs_all));
 
     // export the 32 registers as 32 separate 32-bit outputs
-    assign {reg31, reg30, reg29, reg28, reg27, reg26, reg25, reg24, reg23, reg22, reg21, reg20, reg19, reg18, reg17, reg16, reg15, reg14, reg13, reg12, reg11, reg10, reg9, reg8, reg7, reg6, reg5, reg4, reg3, reg2, reg1, reg0} = regs_all;
+    assign {reg31, reg30, reg29, reg28, reg27, reg26, reg25, reg24, 
+    		reg23, reg22, reg21, reg20, reg19, reg18, reg17, reg16, 
+    		reg15, reg14, reg13, reg12, reg11, reg10, reg9, reg8, 
+    		reg7, reg6, reg5, reg4, reg3, reg2, reg1, reg0} = regs_all;
 
     assign pc_out = pc;
 

@@ -25,7 +25,7 @@
 module aluop(
     input [5:0] op,
     input [5:0] funct,
-    output reg [3:0] aluop
+    output reg [5:0] aluop
     );
     
     always @(*) begin
@@ -46,6 +46,14 @@ module aluop(
                     `SLL,  `SLLV : aluop = `alu_shl;	// SLL and SLLV only diffrent at SRCB_I in ALU,so we merge them
                     `SRL,  `SRLV : aluop = `alu_shr;	// SRL and SRLV only diffrent at SRCB_I in ALU,so we merge them
                     `SRA,  `SRAV : aluop = `alu_sar;	// SRA and SRAV only diffrent at SRCB_I in ALU,so we merge them
+                    `QMUL        : aluop = `alu_mul;
+                    `QDIV        : aluop = `alu_div;
+                    `QPOW        : aluop = `alu_pow;
+                    `QSIN        : aluop = `alu_sin;
+                    `QCOS        : aluop = `alu_cos;
+                    `QEXP        : aluop = `alu_exp;
+                    `QLN         : aluop = `alu_ln;
+                    `QSQRT       : aluop = `alu_sqrt;
                     default      : aluop = `alu_add;
     			endcase
     		end

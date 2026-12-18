@@ -45,16 +45,34 @@
 `define SLT 6'h2a
 `define SLTU 6'h2b
 
+// extended arithmetic instructions (scientific calculator)
+`define QMUL 6'h30
+`define QDIV 6'h31
+`define QPOW 6'h32
+`define QSIN 6'h33
+`define QCOS 6'h34
+`define QEXP 6'h35
+`define QLN 6'h36
+`define QSQRT 6'h37
+
 // aluop
 
-`define alu_shl 4'h0
-`define alu_shr 4'h1
-`define alu_sar 4'h2
-`define alu_add 4'h3
-`define alu_sub 4'h4
-`define alu_and 4'h5
-`define alu_or 4'h6
-`define alu_xor 4'h7
-`define alu_nor 4'h8
-`define alu_slt 4'h9
-`define alu_sltu 4'ha
+`define alu_shl 6'h0
+`define alu_shr 6'h1
+`define alu_sar 6'h2
+`define alu_add 6'h3
+`define alu_sub 6'h4
+`define alu_and 6'h5
+`define alu_or 6'h6
+`define alu_xor 6'h7
+`define alu_nor 6'h8
+`define alu_slt 6'h9
+`define alu_sltu 6'ha
+`define alu_mul 6'hb
+`define alu_div 6'hc
+`define alu_pow 6'hd
+`define alu_sin 6'he
+`define alu_cos 6'hf
+`define alu_exp 6'h10
+`define alu_ln 6'h11
+`define alu_sqrt 6'h12
