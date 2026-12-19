@@ -1,0 +1,105 @@
+`timescale 1ns / 1ps
+//=============================================================================
+//  mips_whack_board -- board top for the 10 MHz external clock configuration.
+//
+//  The current game program is the timed version: each round has a ~1.5 s
+//  poll window and then automatically advances on timeout.
+//  The external E3 clock is 10 MHz and is divided to a 1 kHz CPU clock:
+//      game_clk = 10 MHz / (2 * 5000) = 1 kHz
+//
+//  A free-running 16-bit counter on the raw 10 MHz clock supplies the LFSR seed
+//  through data-memory word 62.  The counter is not cleared by rst_n, so each
+//  reset/restart samples a different seed.
+//=============================================================================
+module mips_whack_board #(
+    parameter integer USE_DIV = 1,
+    parameter integer DIV_HALF = 5000    // 10 MHz/(2*5000) = 1 kHz
+)(
+    input  clk,
+    input  rst_n,
+    input  [3:0] kp1_r,
+    input  [3:0] kp1_c,
+    output [3:0] mole_leds,
+    output [3:0] score_leds,
+    output       done
+    );
+
+    wire game_clk;
+
+    generate
+        if (USE_DIV) begin : g_div
+            reg [31:0] div_cnt;
+            reg        div_clk;
+
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
+                    div_cnt <= 32'd0;
+                    div_clk <= 1'b0;
+                end else if (div_cnt >= (DIV_HALF - 1)) begin
+                    div_cnt <= 32'd0;
+                    div_clk <= ~div_clk;
+                end else begin
+                    div_cnt <= div_cnt + 32'd1;
+                end
+            end
+
+            assign game_clk = div_clk;
+        end else begin : g_bypass
+            assign game_clk = clk;
+        end
+    endgenerate
+
+    // Free-running seed counter in the raw 10 MHz clock domain.  It is
+    // deliberately not reset by rst_n, so game resets do not restart it.
+    reg [15:0] seed_ctr;
+    (* ASYNC_REG = "TRUE" *) reg [7:0] seed_s1, seed_s2;
+
+    initial begin
+        seed_ctr = 16'hA5C3;
+        seed_s1  = 8'h00;
+        seed_s2  = 8'h00;
+    end
+
+    always @(posedge clk) begin
+        seed_ctr <= seed_ctr + 16'd1;
+    end
+
+    // Bring the seed into the game-clock domain.  Exact bit coherence is not
+    // critical for gameplay randomness; the two flops reduce metastability.
+    always @(posedge game_clk) begin
+        seed_s1 <= seed_ctr[7:0];
+        seed_s2 <= seed_s1;
+    end
+
+    // two-stage synchronizers for the keypad row/column lines
+    (* ASYNC_REG = "TRUE" *) reg [3:0] r_s1, r_s2;
+    (* ASYNC_REG = "TRUE" *) reg [3:0] c_s1, c_s2;
+
+    always @(posedge game_clk or negedge rst_n) begin
+        if (!rst_n) begin
+            r_s1 <= 4'd0;
+            r_s2 <= 4'd0;
+            c_s1 <= 4'd0;
+            c_s2 <= 4'd0;
+        end else begin
+            r_s1 <= kp1_r;
+            r_s2 <= r_s1;
+            c_s1 <= kp1_c;
+            c_s2 <= c_s1;
+        end
+    end
+
+    // only the top row is used; its four columns are the four buttons
+    wire [3:0] buttons = r_s2[0] ? c_s2 : 4'b0000;
+
+    mips_top u_game(
+        .clk(game_clk),
+        .rst_n(rst_n),
+        .buttons(buttons),
+        .seed(seed_s2),
+        .mole_leds(mole_leds),
+        .score_leds(score_leds),
+        .done(done)
+    );
+
+endmodule
